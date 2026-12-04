@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xero (Local Rust) — Demo Company (NZ)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="xui-navbar">
+    <div class="xui-nav-left">
+      <button class="xui-org-btn" onclick="navigate('settings')" title="Organisation & Settings">
+        <span class="xui-logo-dot">xero</span>
+        <span id="org-name-label">Demo Company (NZ)</span>
+        <span class="caret">▾</span>
+      </button>
+
+      <nav class="xui-main-nav">
+        <button class="xui-nav-item active" data-nav="dashboard" onclick="navigate('dashboard')">Dashboard</button>
+
+        <div class="xui-dropdown">
+          <button class="xui-nav-item" data-nav="business">Business ▾</button>
+          <div class="xui-dropdown-menu">
+            <div class="xui-dd-group">Sales</div>
+            <button onclick="navigate('invoices')">Invoices</button>
+            <button onclick="navigate('quotes')">Quotes</button>
+            <button onclick="navigate('repeating')">Repeating invoices</button>
+            <button onclick="navigate('credit-notes')">Credit notes</button>
+            <div class="xui-dd-sep"></div>
+            <div class="xui-dd-group">Purchases</div>
+            <button onclick="navigate('bills')">Bills to pay</button>
+            <button onclick="navigate('purchase-orders')">Purchase orders</button>
+            <button onclick="navigate('expenses')">Expense claims</button>
+            <div class="xui-dd-sep"></div>
+            <div class="xui-dd-group">Inventory &amp; Analytics</div>
+            <button onclick="navigate('items')">Products and services</button>
+            <button onclick="navigate('analytics')">Short-term cash flow &amp; Snapshot</button>
+          </div>
+        </div>
+
+        <div class="xui-dropdown">
+          <button class="xui-nav-item" data-nav="accounting">Accounting ▾</button>
+          <div class="xui-dropdown-menu">
+            <button onclick="navigate('banking')">Bank accounts &amp; Reconciliation</button>
+            <button onclick="navigate('bank-rules')">Bank rules</button>
+            <button onclick="navigate('reports')">Reports (All 11+ Reports)</button>
+            <button onclick="navigate('gst')">GST Return (NZ IRD)</button>
+            <div class="xui-dd-sep"></div>
+            <div class="xui-dd-group">Advanced</div>
+            <button onclick="navigate('accounts')">Chart of accounts</button>
+            <button onclick="navigate('manual-journals')">Manual journals &amp; GL</button>
+            <button onclick="navigate('fixed-assets')">Fixed assets</button>
+            <button onclick="navigate('budgets')">Budget variance</button>
+            <button onclick="navigate('history')">History &amp; Audit trail</button>
+          </div>
+        </div>
+
+        <button class="xui-nav-item" data-nav="projects" onclick="navigate('projects')">Projects</button>
+        <button class="xui-nav-item" data-nav="payroll" onclick="navigate('payroll')">Payroll</button>
+        <button class="xui-nav-item" data-nav="contacts" onclick="navigate('contacts')">Contacts</button>
+      </nav>
+    </div>
+
+    <div class="xui-nav-right">
+      <div class="xui-dropdown">
+        <button class="xui-icon-btn xui-plus-btn" title="Quick Create">+</button>
+        <div class="xui-dropdown-menu xui-dd-right">
+          <div class="xui-dd-group">Create new</div>
+          <button onclick="openInvoiceModal('ACCREC')">Invoice</button>
+          <button onclick="openInvoiceModal('ACCPAY')">Bill</button>
+          <button onclick="openContactModal()">Contact</button>
+          <button onclick="openQuoteModal()">Quote</button>
+          <button onclick="openPOModal()">Purchase order</button>
+          <button onclick="openBankTxnModal('SPEND')">Spend money</button>
+          <button onclick="openBankTxnModal('RECEIVE')">Receive money</button>
+          <button onclick="openTransferModal()">Transfer money</button>
+          <button onclick="openManualJournalModal()">Manual journal</button>
+          <button onclick="openExpenseModal()">Expense claim</button>
+        </div>
+      </div>
+
+      <button class="xui-icon-btn" onclick="openSearchModal()" title="Global Search (Ctrl+K)">🔍</button>
+      <button class="xui-icon-btn xui-jax-btn" onclick="toggleJaxDrawer()" title="JAX AI Finance Assistant">✦ JAX</button>
+      <button class="xui-icon-btn" onclick="navigate('files')" title="Files Library">📁</button>
+      <button class="xui-icon-btn" onclick="navigate('settings')" title="Settings &amp; API">⚙</button>
+    </div>
+  </header>
+
+  <div id="toast-container" class="xui-toasts"></div>
+
+  <main id="app-root" class="xui-main">
+    <div class="xui-loading">Loading Xero (Local Rust Engine)...</div>
+  </main>
+
+  <!-- Modal Container -->
+  <div id="modal-backdrop" class="xui-modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div id="modal-box" class="xui-modal"></div>
+  </div>
+
+  <!-- JAX Slide-over Assistant -->
+  <aside id="jax-drawer" class="xui-jax-drawer hidden">
+    <div class="xui-jax-header">
+      <div>
+        <strong>✦ JAX — Local Finance Partner</strong>
+        <div class="muted small">Queries your live Rust SQLite ledger locally</div>
+      </div>
+      <button class="xui-btn-ghost" onclick="toggleJaxDrawer()">✕</button>
+    </div>
+    <div id="jax-messages" class="xui-jax-messages">
+      <div class="jax-msg bot">
+        Hi! I'm JAX running locally on your Rust double-entry ledger. Try asking:
+        <div class="jax-chips">
+          <button onclick="askJax('Show overdue invoices')">Overdue invoices</button>
+          <button onclick="askJax('What is my cash balance?')">Cash balance</button>
+          <button onclick="askJax('Profit and loss this year')">Profit &amp; Loss</button>
+          <button onclick="askJax('How much GST is due?')">GST due</button>
+          <button onclick="askJax('Payroll status')">Payroll status</button>
+        </div>
+      </div>
+    </div>
+    <form class="xui-jax-form" onsubmit="event.preventDefault(); submitJax();">
+      <input id="jax-input" type="text" placeholder="Ask JAX about your books..." autocomplete="off" />
+      <button type="submit" class="xui-btn xui-btn-primary">Ask</button>
+    </form>
+  </aside>
+
+  <script src="/app.js"></script>
+  <script src="/views-core.js"></script>
+  <script src="/views-banking.js"></script>
+  <script src="/views-modules.js"></script>
+</body>
+</html>
